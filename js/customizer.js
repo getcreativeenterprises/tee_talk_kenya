@@ -8,10 +8,6 @@ const state = {
   qrOn: true,
 };
 
-const garmentPaths = {
-  tee: "M60 10 L20 40 L35 70 L55 58 L55 220 L145 220 L145 58 L165 70 L180 40 L140 10 L120 22 C110 30 90 30 80 22 Z",
-  cap: "M40 90 C40 40 160 40 160 90 L170 100 L165 108 L30 108 L25 100 Z",
-};
 
 const byName = (list, name) => list.find((c) => c.name === name) || list[0];
 const fontByKey = (key) => FONTS.find((f) => f.key === key) || FONTS[0];
@@ -26,49 +22,36 @@ function contrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-function wrapText(text, maxCharsPerLine = 14) {
-  const words = text.split(" ");
-  const lines = [];
-  let current = "";
-  words.forEach((word) => {
-    if ((current + " " + word).trim().length > maxCharsPerLine) {
-      lines.push(current.trim());
-      current = word;
-    } else {
-      current = (current + " " + word).trim();
-    }
-  });
-  if (current) lines.push(current);
-  return lines.slice(0, 3);
+const previewUrl = typeof SITE_URL !== "undefined" ? SITE_URL : location.origin;
+const card = document.getElementById("cz-card");
+function showSide(back) {
+  card.classList.toggle("flipped", back);
+  document.getElementById("cz-show-front").className = "btn small" + (back ? " ghost" : "");
+  document.getElementById("cz-show-back").className = "btn small" + (back ? "" : " ghost");
 }
+document.getElementById("cz-show-front").addEventListener("click", () => showSide(false));
+document.getElementById("cz-show-back").addEventListener("click", () => showSide(true));
+card.addEventListener("click", () => showSide(!card.classList.contains("flipped")));
 
 function render() {
   const base = byName(BASE_COLORS, state.base);
   const ink = byName(TEXT_COLORS, state.textColor);
-  const garment = document.getElementById("cz-garment");
-  garment.setAttribute("d", garmentPaths[state.garment]);
-  garment.setAttribute("fill", base.hex);
-  garment.setAttribute("stroke", luminance(base.hex) < 0.2 ? "#E6E0D4" : "#1A1A1A");
-
-  const lines = wrapText(state.text);
-  const startY = state.garment === "cap" ? 75 : 140 - (lines.length - 1) * 7;
-  [1, 2, 3].forEach((n, i) => {
-    const el = document.getElementById("cz-line" + n);
-    if (lines[i]) {
-      el.textContent = lines[i];
-      el.setAttribute("y", startY + i * 15);
-      el.setAttribute("fill", ink.hex);
-      el.setAttribute("font-family", fontByKey(state.font).css);
-      el.style.display = "block";
-    } else {
-      el.style.display = "none";
-    }
-  });
+  const opts = { color: base.hex, ink: ink.hex, text: state.text || " ", url: previewUrl,
+                 font: fontByKey(state.font).css, qr: state.qrOn, upper: true };
+  if (state.garment === "cap") {
+    document.getElementById("cz-front").innerHTML = Mockup.cap(opts);
+    document.getElementById("cz-back").innerHTML = Mockup.cap(opts);
+    document.querySelector(".cz-side-btns").style.display = "none";
+    showSide(false);
+  } else {
+    document.getElementById("cz-front").innerHTML = Mockup.tee({ ...opts, side: "front" });
+    document.getElementById("cz-back").innerHTML = Mockup.tee({ ...opts, side: "back" });
+    document.querySelector(".cz-side-btns").style.display = "flex";
+  }
 
   document.getElementById("base-chip").style.background = base.hex;
   document.getElementById("text-chip").style.background = ink.hex;
   document.getElementById("cz-warn").style.display = contrast(base.hex, ink.hex) < 3 ? "block" : "none";
-  document.getElementById("cz-qr-tag").style.display = state.qrOn ? "block" : "none";
 }
 
 function fillSelect(id, list, selected) {
@@ -126,14 +109,27 @@ qrToggle.addEventListener("click", () => {
   render();
 });
 
+function updatePriceLabel() {
+  const el = document.getElementById("cz-price");
+  el.dataset.price = state.garment;
+  el.textContent = fmtKsh(PRICES[state.garment] ?? PRICE_FALLBACK[state.garment]);
+}
+document.querySelectorAll("[data-garment]").forEach((btn) => btn.addEventListener("click", updatePriceLabel));
+pricesReady.then(updatePriceLabel);
+
 document.getElementById("cz-order").addEventListener("click", () => {
-  const garmentLabel = state.garment === "tee" ? "Custom T-Shirt" : "Custom Cap";
-  const summary = `${garmentLabel} | Shirt color: ${state.base} | Text: "${state.text}"` +
-    ` | Text color: ${state.textColor} | Font: ${fontByKey(state.font).name}` +
-    ` | QR on back: ${state.qrOn ? "Yes" : "No"}`;
-  openOrderModal(summary, "", state.text);
+  if (!state.text.trim()) { textInput.focus(); return; }
+  openCheckout({
+    garment: state.garment,
+    base: state.base,
+    textColor: state.textColor,
+    font: fontByKey(state.font).name,
+    text: state.text,
+    qr: state.qrOn,
+  });
 });
 
 textInput.value = state.text;
 countEl.textContent = state.text.length;
 render();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);

@@ -8,22 +8,29 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/site-config.js"></script>
+<script src="js/shop-config.js"></script>
 </head>
 <body>
 
 <header class="site-header">
   <div class="wrap">
     <a href="index.html" class="logo">TEE <span>TALK</span></a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="customize.html">Design yours</a></li>
+        <li><a href="tracking.html">Track order</a></li>
+      </ul>
+    </nav>
   </div>
 </header>
 
 <section class="section">
   <div class="wrap track-box">
     <h2>Track your order</h2>
-    <p style="color:#5a5a5a; font-size:0.9rem;">Enter the Order ID you received in WhatsApp.</p>
+    <p style="color:#5a5a5a; font-size:0.9rem;">Enter the Order ID shown after you paid (it starts with TT-).</p>
     <div class="field" style="margin-top:24px;">
       <label for="track-input">Order ID</label>
-      <input type="text" id="track-input" placeholder="LT-4821">
+      <input type="text" id="track-input" placeholder="TT-AB12CD">
     </div>
     <button class="btn" id="track-btn">Check status</button>
 
@@ -43,7 +50,8 @@
 <script>
 document.getElementById("wa-fallback").href = "https://wa.me/" + STORE_WHATSAPP_NUMBER + "?text=" + encodeURIComponent("Hi, I'd like to check the status of my order.");
 const STAGES = [
-  { key: "placed", label: "Order placed" },
+  { key: "awaiting_payment", label: "Waiting for payment" },
+  { key: "placed", label: "Paid & order placed" },
   { key: "crafting", label: "Crafting & embroidery" },
   { key: "out_for_delivery", label: "Out for delivery" },
   { key: "delivered", label: "Delivered" },
@@ -98,5 +106,6 @@ document.getElementById("track-btn").addEventListener("click", () => {
   checkOrder(id);
 });
 </script>
+<script src="js/site-common.js"></script>
 </body>
 </html>

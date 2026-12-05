@@ -240,3 +240,86 @@ footer { padding: 40px 0; text-align: center; font-size: 0.78rem; color: #888; }
 
 /* ---------- Section variant ---------- */
 .section.alt { background: var(--oatmeal); }
+
+/* ---------- Hero price + slider (replaces the collection) ---------- */
+.hero-price { margin-top: 18px; font-size: 0.88rem; color: #4a4a4a; }
+.hero-price strong { color: var(--ink); font-family: 'Space Grotesk', sans-serif; font-size: 1.05rem; }
+.hero-slider {
+  aspect-ratio: 4/5; background: var(--oatmeal); border: 1px solid var(--tan); border-radius: 6px;
+  position: relative; overflow: hidden; touch-action: pan-y;
+}
+.slider-track { position: absolute; inset: 0; }
+.slide {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 18px 18px 64px; opacity: 0; transition: opacity 0.6s ease; pointer-events: none;
+}
+.slide.active { opacity: 1; pointer-events: auto; }
+.slide .flip-card { width: 100%; max-width: 420px; flex: 1; min-height: 0; }
+.slide-photo { width: 100%; flex: 1; min-height: 0; }
+.slide-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; }
+.slide-caption {
+  margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 1.02rem; text-align: center;
+  transform: translateY(6px); opacity: 0; transition: transform 0.6s ease 0.15s, opacity 0.6s ease 0.15s;
+}
+.slide.active .slide-caption { transform: none; opacity: 1; }
+.flip-hint {
+  position: absolute; bottom: 18px; right: 18px; background: var(--cream); border: 1px solid var(--ink);
+  border-radius: 4px; padding: 6px 10px; font-size: 0.68rem; z-index: 2; pointer-events: none;
+}
+.slider-dots { position: absolute; left: 18px; bottom: 24px; display: flex; gap: 8px; z-index: 2; }
+.slider-dots button {
+  width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--ink); background: var(--cream);
+  padding: 0; cursor: pointer;
+}
+.slider-dots button.active { background: var(--ink); }
+@media (max-width: 760px) {
+  .hero { padding: 48px 0 48px; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 32px; }
+  .hero-slider { max-width: 440px; width: 100%; margin: 0 auto; }
+}
+
+/* ---------- Flip card: front/back tee (home slider + customizer) ---------- */
+.flip-card { perspective: 1400px; cursor: pointer; outline: none; position: relative; }
+.flip-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(.2,.7,.2,1);
+}
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+@media (hover: hover) { .flip-card:hover .flip-inner { transform: rotateY(180deg); } }
+.flip-card:focus-visible { box-shadow: 0 0 0 2px var(--ink); border-radius: 6px; }
+.face {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.face.back { transform: rotateY(180deg); }
+.face svg { width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+
+/* ---------- Floating WhatsApp button ---------- */
+.wa-fab {
+  position: fixed; right: 18px; bottom: 18px; z-index: 40;
+  display: flex; align-items: center; gap: 8px;
+  background: #1F7A4D; color: #fff; text-decoration: none;
+  padding: 12px 16px; border-radius: 99px; font-size: 0.78rem;
+  box-shadow: 0 6px 18px rgba(26, 26, 26, 0.25);
+}
+.wa-fab svg { width: 20px; height: 20px; flex-shrink: 0; }
+.wa-fab:hover { background: #17633e; }
+@media (max-width: 520px) {
+  .wa-fab span { display: none; }
+  .wa-fab { padding: 14px; }
+}
+
+/* ---------- Checkout states ---------- */
+.paid-badge {
+  display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 99px;
+  background: var(--sage); font-size: 0.75rem;
+}
+.order-wait { padding: 8px 0; }
+.btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+/* Two menu links fit on phones, so keep them visible instead of hiding them */
+@media (max-width: 720px) {
+  .nav-links { display: flex; gap: 16px; }
+  .nav-links a { font-size: 0.75rem; }
+}

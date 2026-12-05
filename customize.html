@@ -15,9 +15,8 @@
     <a href="index.html" class="logo">TEE <span>TALK</span></a>
     <nav>
       <ul class="nav-links">
-        <li><a href="index.html#shop">Shop</a></li>
-        <li><a href="customize.html">Customizer</a></li>
-        <li><a href="tracking.html">Track Order</a></li>
+        <li><a href="customize.html">Design yours</a></li>
+        <li><a href="tracking.html">Track order</a></li>
       </ul>
     </nav>
   </div>
@@ -67,24 +66,25 @@
 
         <div class="cz-group">
           <div class="toggle-row">
-            <label class="group-label" style="margin:0;">QR code on the back</label>
+            <label class="group-label" style="margin:0;">QR code beside the text (front &amp; back)</label>
             <button class="toggle on" id="qr-toggle"></button>
           </div>
           <p class="tt-small" style="margin-top:8px;">Every shirt gets its own private Tee Talk page, which you set up after ordering.</p>
         </div>
 
-        <button class="btn full" id="cz-order">Order this design via WhatsApp</button>
+        <button class="btn full" id="cz-order">Order this design · <span id="cz-price" data-price="tee">KSh 1,450</span></button>
+        <p class="tt-small" style="margin-top:-14px;">Pay securely with M-Pesa or card. Want your own image or something special? Tap the chat button.</p>
       </div>
 
       <div class="cz-preview">
-        <svg id="cz-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
-          <path id="cz-garment" d="M60 10 L20 40 L35 70 L55 58 L55 220 L145 220 L145 58 L165 70 L180 40 L140 10 L120 22 C110 30 90 30 80 22 Z"
-            fill="#F3EFE6" stroke="#1A1A1A" stroke-width="3"/>
-          <text id="cz-line1" x="100" y="140" text-anchor="middle" font-size="11" fill="#1A1A1A" font-family="'Space Mono', monospace"></text>
-          <text id="cz-line2" x="100" y="155" text-anchor="middle" font-size="11" fill="#1A1A1A" font-family="'Space Mono', monospace"></text>
-          <text id="cz-line3" x="100" y="170" text-anchor="middle" font-size="11" fill="#1A1A1A" font-family="'Space Mono', monospace"></text>
-        </svg>
-        <div class="qr-tag" id="cz-qr-tag" style="display:none;">▦ scan me</div>
+        <div class="flip-card" id="cz-card" aria-label="Preview of your design. Tap to see the back.">
+          <div class="flip-inner"><div class="face front" id="cz-front"></div><div class="face back" id="cz-back"></div></div>
+        </div>
+        <div class="cz-side-btns">
+          <button type="button" class="btn small" id="cz-show-front">Front</button>
+          <button type="button" class="btn ghost small" id="cz-show-back">Back</button>
+        </div>
+        <p class="tt-small cz-qr-note">The QR shown is a sample. Your own code is made when you pay.</p>
       </div>
     </div>
   </div>
@@ -95,38 +95,44 @@
 <div class="modal-overlay" id="order-overlay">
   <div class="modal">
     <button class="close-modal" data-close-modal aria-label="Close">&times;</button>
-    <form id="order-form">
+
+    <form id="order-form" novalidate>
       <h3>Your order</h3>
-      <p class="modal-sub">We set up your private Tee Talk page, then you send the order to us on WhatsApp.</p>
-      <input type="hidden" id="order-item">
+      <p class="modal-sub" id="order-summary"></p>
       <div class="field">
         <label>Finish</label>
         <div class="finish-opts">
-          <label class="finish-opt"><input type="radio" name="finish" value="Embroidery" checked><span>Embroidery</span></label>
-          <label class="finish-opt"><input type="radio" name="finish" value="DTF Print"><span>DTF Print</span></label>
+          <label class="finish-opt"><input type="radio" name="finish" value="DTF Print" checked><span>DTF Print (best for QR)</span></label>
+          <label class="finish-opt"><input type="radio" name="finish" value="Embroidery"><span>Embroidery</span></label>
         </div>
       </div>
-      <div class="field">
-        <label for="order-name">Your name</label>
-        <input type="text" id="order-name" required>
-      </div>
-      <div class="field">
-        <label for="order-address">Delivery address / city</label>
-        <input type="text" id="order-address" required>
-      </div>
-      <div class="field">
-        <label for="order-phone">Phone number</label>
-        <input type="tel" id="order-phone" required>
-      </div>
+      <div class="field"><label for="order-name">Your name</label><input type="text" id="order-name" maxlength="80" autocomplete="name"></div>
+      <div class="field"><label for="order-email">Email (for your payment receipt)</label><input type="email" id="order-email" maxlength="120" autocomplete="email"></div>
+      <div class="field"><label for="order-phone">Phone number</label><input type="tel" id="order-phone" maxlength="16" placeholder="07XX XXX XXX" autocomplete="tel"></div>
+      <div class="field"><label for="order-address">Delivery address / town</label><input type="text" id="order-address" maxlength="200" autocomplete="street-address"></div>
+      <p class="tt-err" id="order-err"></p>
       <div class="modal-actions">
-        <button type="submit" class="btn full">Continue</button>
+        <button type="submit" class="btn full" id="order-pay">Pay <span data-price="tee">KSh 1,450</span></button>
       </div>
+      <p class="tt-small">Payment is handled by Paystack (M-Pesa or card). We never see your PIN or card number.</p>
     </form>
+
+    <div class="order-wait" id="order-wait" style="display:none;">
+      <h3 id="wait-title">Confirming your payment…</h3>
+      <p class="modal-sub" id="wait-sub">This takes a few seconds. Please don't close this page or pay again.</p>
+      <div class="tt-row" id="wait-actions" style="display:none;">
+        <button type="button" class="btn small" id="wait-retry">Check again</button>
+        <a class="btn ghost small" id="wait-wa" href="#" target="_blank" rel="noopener">Ask us on WhatsApp</a>
+      </div>
+    </div>
+
     <div class="order-success" id="order-success" style="display:none;">
-      <h3>Order <span id="os-id"></span> created</h3>
-      <p class="modal-sub" id="os-sub"></p>
+      <p class="paid-badge">✓ Payment received</p>
+      <h3>Order <span id="os-id"></span></h3>
+      <p class="modal-sub">Thank you! Two last steps:</p>
       <div class="step">
-        <a class="btn full" id="os-wa" href="#" target="_blank" rel="noopener">1. Send order on WhatsApp</a>
+        <a class="btn full" id="os-wa" href="#" target="_blank" rel="noopener">1. Send your order on WhatsApp</a>
+        <p class="tt-small">This tells us to start making your tee.</p>
       </div>
       <div class="step" id="os-edit-step">
         <span class="lbl">2. Save your private edit link. It sets up your page.</span>
@@ -138,10 +144,15 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://js.paystack.co/v2/inline.js"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/shop-config.js"></script>
-<script src="js/customizer.js"></script>
 <script src="js/site-config.js"></script>
-<script src="js/whatsapp.js"></script>
+<script src="js/shop-config.js"></script>
+<script src="js/site-common.js"></script>
+<script src="js/checkout.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/qr-render.js"></script>
+<script src="js/mockups.js"></script>
+<script src="js/customizer.js"></script>
 </body>
 </html>

@@ -11,6 +11,9 @@ const BASE_COLORS = [
   { name: "Pink",       hex: "#F2B5C4" },
   { name: "Green",      hex: "#3F7550" },
   { name: "Light Blue", hex: "#A8C8E6" },
+  { name: "Beige",      hex: "#D8C6A5" },
+  { name: "Brown",      hex: "#6B4A34" },
+  { name: "Grey",       hex: "#9C9C99" },
 ];
 
 // Text / thread / print colors.
@@ -29,12 +32,27 @@ const FONTS = [
   { key: "grotesk", name: "Clean Grotesk", css: "'Space Grotesk', sans-serif" },
 ];
 
-// Shop items. PLACEHOLDER PRICES: change them here.
-// slogan = the text printed on the shirt (also shown at the top of its scan page).
-const PRODUCTS = [
-  { name: "The Warning",    slogan: "ASK ME WHAT I DID LAST TUESDAY.",    price: "KSh 1,800" },
-  { name: "The Conspiracy", slogan: "I HAVE A THEORY. YOU WON'T LIKE IT.", price: "KSh 1,800" },
-  { name: "The Bracket",    slogan: "DOGS OR CATS? CONVINCE ME.",          price: "KSh 1,900" },
-  { name: "The Icebreaker", slogan: "ASK ME ABOUT MY WORST FIRST DATE.",   price: "KSh 1,900" },
-  { name: "The Timer",      slogan: "YOU HAVE 5 MINUTES TO CHANGE MY MIND.", price: "KSh 2,000" },
+// Shown on the website only. The price actually CHARGED lives in Supabase
+// (Table Editor > prices). The site reads it from there; this is just the
+// fallback text if that lookup is slow. Keep them the same.
+const PRICE_FALLBACK = { tee: 1450, cap: 1450 };
+
+// Hero slider, next to the intro on the home page. Each slide is a tee that
+// flips to show its back (hover on a computer, tap on a phone).
+//   color / ink  = names from the colour lists above
+//   font         = "mono" (Typewriter), "grotesk" (Clean Grotesk) or "script" (Calligraphic)
+//   caps         = true to print the text in capitals
+// To use a real photo instead: { image: "assets/images/photo.jpg", alt: "...", caption: "..." }
+const SLIDES = [
+  { color: "Black", ink: "Cream", font: "mono",    caps: true,
+    text: "Take me off the market, scan to get to know me", caption: "Meet new people as you walk." },
+  { color: "Grey",  ink: "Black", font: "grotesk", caps: false,
+    text: "I do some really cool stuff, check it out", caption: "Be a walking billboard for your business." },
+  { color: "White", ink: "Black", font: "grotesk", caps: false,
+    text: "Want to know who's behind this brand? Scan here.", caption: "Turn every team outing into brand discovery." },
+  { color: "Beige", ink: "Black", font: "script",  caps: false,
+    text: "I'm bringing cool people together for fun times", caption: "Promote your event as you shop at the grocery store." },
 ];
+
+// Floating WhatsApp button: the message it starts with.
+const WHATSAPP_FAB_MESSAGE = "Hi Tee Talk! I'd like something a bit different (e.g. my own image or design).";

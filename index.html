@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tee Talk — Wearable Icebreakers</title>
-<meta name="description" content="T-shirts and caps with scannable QR prompts, built to start real conversations with strangers.">
+<meta name="description" content="T-shirts and caps with a scannable QR prompt on the back, built to start real conversations with strangers. Made in Kenya.">
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/wearer.css">
 </head>
@@ -12,12 +12,11 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a href="#" class="logo">TEE <span>TALK</span></a>
+    <a href="index.html" class="logo">TEE <span>TALK</span></a>
     <nav>
       <ul class="nav-links">
-        <li><a href="#shop">Shop</a></li>
-        <li><a href="customize.html">Customizer</a></li>
-        <li><a href="tracking.html">Track Order</a></li>
+        <li><a href="customize.html">Design yours</a></li>
+        <li><a href="tracking.html">Track order</a></li>
       </ul>
     </nav>
   </div>
@@ -28,32 +27,13 @@
     <div>
       <h1>Wear something that gives people a reason to talk to you.</h1>
       <p class="sub">Every shirt carries a scannable prompt on the back — a debate, a dare, a two-truths-and-a-lie. Someone scans it, and the conversation starts itself.</p>
+      <p class="hero-price"><strong data-price="tee">KSh 1,450</strong> per tee · pay with M-Pesa or card</p>
       <div class="hero-ctas">
-        <a href="#shop" class="btn">Explore Collection</a>
-        <a href="customize.html" class="btn ghost">Design Your Own</a>
+        <a href="customize.html" class="btn">Design yours</a>
+        <a href="tracking.html" class="btn ghost">Track an order</a>
       </div>
     </div>
-    <div class="hero-tee">
-      <svg viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M60 10 L20 40 L35 70 L55 58 L55 220 L145 220 L145 58 L165 70 L180 40 L140 10 L120 22 C110 30 90 30 80 22 Z" fill="#F3EFE6" stroke="#1A1A1A" stroke-width="3"/>
-        <text x="100" y="140" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#1A1A1A">DOGS OR CATS?</text>
-        <text x="100" y="155" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#1A1A1A">CONVINCE</text>
-        <text x="100" y="170" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#1A1A1A">ME.</text>
-      </svg>
-      <div class="qr-tag">▦ scan me</div>
-    </div>
-  </div>
-</section>
-
-<section class="section" id="shop">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <h2>The Collection</h2>
-        <p>Five prompts. Five conversations waiting to happen.</p>
-      </div>
-    </div>
-    <div class="catalog-grid" id="catalog"></div>
+    <div class="hero-slider" id="hero-slider" aria-roledescription="carousel"></div>
   </div>
 </section>
 
@@ -61,75 +41,14 @@
   <div class="wrap">© 2026 Tee Talk. Wearables that talk first.</div>
 </footer>
 
-<!-- Order popup -->
-<div class="modal-overlay" id="order-overlay">
-  <div class="modal">
-    <button class="close-modal" data-close-modal aria-label="Close">&times;</button>
-    <form id="order-form">
-      <h3>Your order</h3>
-      <p class="modal-sub">We set up your private Tee Talk page, then you send the order to us on WhatsApp.</p>
-      <input type="hidden" id="order-item">
-      <div class="field">
-        <label>Finish</label>
-        <div class="finish-opts">
-          <label class="finish-opt"><input type="radio" name="finish" value="Embroidery" checked><span>Embroidery</span></label>
-          <label class="finish-opt"><input type="radio" name="finish" value="DTF Print"><span>DTF Print</span></label>
-        </div>
-      </div>
-      <div class="field">
-        <label for="order-name">Your name</label>
-        <input type="text" id="order-name" required>
-      </div>
-      <div class="field">
-        <label for="order-address">Delivery address / city</label>
-        <input type="text" id="order-address" required>
-      </div>
-      <div class="field">
-        <label for="order-phone">Phone number</label>
-        <input type="tel" id="order-phone" required>
-      </div>
-      <div class="modal-actions">
-        <button type="submit" class="btn full">Continue</button>
-      </div>
-    </form>
-    <div class="order-success" id="order-success" style="display:none;">
-      <h3>Order <span id="os-id"></span> created</h3>
-      <p class="modal-sub" id="os-sub"></p>
-      <div class="step">
-        <a class="btn full" id="os-wa" href="#" target="_blank" rel="noopener">1. Send order on WhatsApp</a>
-      </div>
-      <div class="step" id="os-edit-step">
-        <span class="lbl">2. Save your private edit link. It sets up your page.</span>
-        <div class="copy-row"><input id="os-edit" readonly><button type="button" class="btn small" id="os-copy">Copy</button></div>
-        <p class="tt-small">Keep it private: anyone with it can edit your page. <a id="os-open" href="#" target="_blank" rel="noopener">Open my page editor</a></p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="js/shop-config.js"></script>
-<script>
-const grid = document.getElementById("catalog");
-grid.innerHTML = PRODUCTS.map((p) => `
-  <div class="card">
-    <div class="card-art">
-      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="10" y="15" width="80" height="70" rx="4" fill="#FBF8F3" stroke="#1A1A1A" stroke-width="2"/>
-        <rect x="70" y="55" width="16" height="16" fill="#1A1A1A"/>
-      </svg>
-    </div>
-    <div class="card-body">
-      <h3>${p.name}</h3>
-      <p class="prompt">${p.slogan}</p>
-      <p class="price">${p.price}</p>
-      <button class="btn small full" data-order-item="${p.name}" data-order-price="${p.price}" data-order-slogan="${p.slogan}">Order via WhatsApp</button>
-    </div>
-  </div>
-`).join("");
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/site-config.js"></script>
-<script src="js/whatsapp.js"></script>
+<script src="js/shop-config.js"></script>
+<script src="js/site-common.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/qr-render.js"></script>
+<script src="js/mockups.js"></script>
+<script src="js/slider.js"></script>
 </body>
 </html>

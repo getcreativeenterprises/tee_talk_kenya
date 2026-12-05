@@ -66,3 +66,9 @@
   position: absolute; bottom: 24px; right: 24px; background: var(--cream);
   border: 1px solid var(--ink); border-radius: 4px; padding: 6px 10px; font-size: 0.68rem;
 }
+
+/* Mockup preview with front/back flip */
+.cz-preview { flex-direction: column; gap: 14px; padding: 24px; }
+.cz-preview .flip-card { width: 100%; max-width: 440px; aspect-ratio: 5/6; }
+.cz-side-btns { display: flex; gap: 8px; }
+.cz-qr-note { margin: 0; text-align: center; }
