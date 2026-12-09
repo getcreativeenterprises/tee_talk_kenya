@@ -7,9 +7,13 @@
 <title>QR code - Tee Talk</title>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/wearer.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-config.js"></script>
 <script src="js/vendor/qrcode.js"></script>
 <script src="js/site-config.js"></script>
+<script src="js/shop-config.js"></script>
 <script src="js/qr-render.js"></script>
+<script src="js/mockups.js"></script>
 </head>
 <body>
 <header class="site-header"><div class="wrap"><a href="index.html" class="logo">TEE <span>TALK</span></a></div></header>
@@ -23,6 +27,20 @@
   </div>
   <p class="tt-small" id="facts"></p>
   <p class="tt-small">Made on this site, no third party. Error correction level H, pure black squares, no logo. Print or embroider at about 7 cm square and test-scan it before the real run.</p>
+
+  <section class="qr-mockup" id="mock-section" style="display:none;">
+    <h2 class="display" style="font-size:1.25rem;">How the tee should look</h2>
+    <p class="tt-small" id="mock-facts"></p>
+    <div class="qr-mock-card">
+      <div class="flip-card" id="mock-card" tabindex="0" role="button" aria-label="Tee mockup. Tap to see the back.">
+        <div class="flip-inner"><div class="face front" id="mock-front"></div><div class="face back" id="mock-back"></div></div>
+      </div>
+      <div class="flip-hint" id="mock-hint">↻ tap to flip</div>
+    </div>
+    <div class="tt-row">
+      <button class="btn small" id="dl-mock">Download tee mockup (front + back)</button>
+    </div>
+  </section>
 </main>
 <script>
 const code = (new URLSearchParams(location.search).get("c") || "").replace(/[^a-zA-Z0-9]/g, "");
@@ -42,6 +60,93 @@ else {
     for (let r = 0; r < q.modules; r++) for (let k = 0; k < q.modules; k++) if (q.isDark(r, k)) g.fillRect((k + 4) * px, (r + 4) * px, px, px);
     c.toBlob((b) => save(b, "tee-" + code + ".png"));
   });
+  loadMockup(url);
+}
+
+// ---------- Tee mockup (same drawing as the home page slider) ----------
+const DEFAULT_DESIGN = { garment: "tee", base: "Black", textColor: "Cream", font: "Typewriter", caps: true, qr: true };
+const hexOf = (list, name, fb) => (list.find((c) => c.name === name) || { hex: fb }).hex;
+const fontOf = (name) => FONTS.find((f) => f.name === name || f.key === name) || FONTS[0];
+
+async function loadMockup(url) {
+  let slogan = "", design = null;
+  try {
+    if (backendConfigured) {
+      const { data } = await sb.rpc("get_tee_design", { p_code: code });
+      if (data) { slogan = data.slogan || ""; design = data.design; }
+    }
+  } catch (e) { /* show the default look */ }
+  if (!slogan) return; // unknown code: no mockup
+  const d = { ...DEFAULT_DESIGN, ...(design || {}) };
+  const font = fontOf(d.font);
+  const opts = {
+    color: hexOf(BASE_COLORS, d.base, "#1A1A1A"),
+    ink: hexOf(TEXT_COLORS, d.textColor, "#F3EBDD"),
+    text: slogan, url, font: font.css, qr: d.qr !== false, upper: d.caps !== false,
+  };
+  const isCap = d.garment === "cap";
+  try { await document.fonts.load(`700 20px ${font.css}`); } catch (e) {}
+  const front = isCap ? Mockup.cap(opts) : Mockup.tee({ ...opts, side: "front" });
+  const back = isCap ? Mockup.cap(opts) : Mockup.tee({ ...opts, side: "back" });
+
+  document.getElementById("mock-front").innerHTML = front;
+  document.getElementById("mock-back").innerHTML = back;
+  document.getElementById("mock-facts").textContent =
+    `${isCap ? "Cap" : "Tee"}: ${d.base} · Text: ${d.textColor} · Font: ${font.name}` + (design ? "" : " (default look: no design saved for this tee)");
+  const card = document.getElementById("mock-card");
+  const hover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  document.getElementById("mock-hint").textContent = hover ? "↻ hover to see the back" : "↻ tap to flip";
+  if (isCap) document.getElementById("mock-hint").style.display = "none";
+  card.addEventListener("click", () => card.classList.toggle("flipped"));
+  document.getElementById("mock-section").style.display = "block";
+
+  document.getElementById("dl-mock").addEventListener("click", async (e) => {
+    const btn = e.currentTarget; btn.disabled = true; const label = btn.textContent; btn.textContent = "Preparing image…";
+    try {
+      const blob = await mockupPng(front, isCap ? null : back, font, `${slogan}`);
+      save(blob, "tee-" + code + "-mockup.png");
+    } catch (err) { alert("Couldn't make the image. Please try again."); }
+    btn.disabled = false; btn.textContent = label;
+  });
+}
+
+// Fonts must travel inside the image, otherwise the text falls back to a plain font.
+async function fontFaceCss(font) {
+  const family = font.css.split(",")[0].replace(/['"]/g, "").trim();
+  const sheet = await (await fetch("https://fonts.googleapis.com/css2?family=" + family.replace(/ /g, "+") + ":wght@400;600;700&display=swap")).text();
+  const blocks = sheet.match(/@font-face\s*{[^}]*}/g) || [];
+  const out = [];
+  for (const b of blocks) {
+    const m = b.match(/url\((https:[^)]+)\)/); if (!m) continue;
+    const buf = await (await fetch(m[1])).arrayBuffer();
+    let bin = ""; const bytes = new Uint8Array(buf);
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    out.push(b.replace(m[1], "data:font/woff2;base64," + btoa(bin)));
+  }
+  return out.join("\n");
+}
+
+async function mockupPng(frontSvg, backSvg, font, caption) {
+  const inner = (svg) => svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  let css = "";
+  try { css = await fontFaceCss(font); } catch (e) { /* falls back to a system font */ }
+  const W = backSvg ? 820 : 420, H = 540;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    <style>${css}</style>
+    <rect width="${W}" height="${H}" fill="#FBF8F3"/>
+    <g transform="translate(10 0)">${inner(frontSvg)}</g>
+    ${backSvg ? `<g transform="translate(410 0)">${inner(backSvg)}</g>` : ""}
+    <text x="${backSvg ? 210 : 210}" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#5a5a5a">FRONT</text>
+    ${backSvg ? `<text x="610" y="500" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#5a5a5a">BACK</text>` : ""}
+    <text x="${W / 2}" y="526" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#8a8a8a">Tee Talk · ${code}</text>
+  </svg>`;
+  const img = new Image();
+  img.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  await img.decode();
+  const scale = 3, c = document.createElement("canvas");
+  c.width = W * scale; c.height = H * scale;
+  const g = c.getContext("2d"); g.scale(scale, scale); g.drawImage(img, 0, 0);
+  return new Promise((res) => c.toBlob(res, "image/png"));
 }
 </script>
 </body>

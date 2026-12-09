@@ -79,19 +79,34 @@ function render() {
   const form = mk("section", "tt-section");
   form.appendChild(mk("h2", "display", "What people see"));
   const name = mk("input", "tt-input"); name.id = "f-name"; name.maxLength = 40; name.value = tee.display_name;
+  name.placeholder = "e.g. Wanjiru, or your brand or event name";
   const about = mk("textarea", "tt-textarea"); about.id = "f-about"; about.maxLength = 600; about.value = tee.about;
+  about.placeholder = "e.g. \"New in Nairobi, into hiking and bad puns.\" or \"We make handmade candles - ask me about our launch.\" or \"Join us at the Karura clean-up, Saturday 9am.\"";
+  const linkIn = mk("input", "tt-input"); linkIn.id = "f-link"; linkIn.type = "url"; linkIn.maxLength = 300; linkIn.value = tee.link_url || "";
+  linkIn.placeholder = "https://your-website.co.ke";
   const prompt = mk("input", "tt-input"); prompt.id = "f-prompt"; prompt.maxLength = 160; prompt.value = tee.prompt;
   prompt.placeholder = "Hi - I saw your shirt. What's the story?";
-  form.append(field("First name or nickname", name), field("About me", about),
-              field("The line you want strangers to say to you out loud", prompt));
+  form.append(field("Name (yours, your brand's or your event's)", name),
+              field("What do you want people to see when they scan?", about),
+              field("A link to show off (optional): shows as a \"Visit link\" button", linkIn),
+              field("Not sure what to say? The opening line people can use with you", prompt));
   form.appendChild(checkbox("f-visible", "Show my page when someone scans my shirt", !tee.paused));
   form.appendChild(checkbox("f-chat", "Let people send me messages", tee.chat_enabled));
   const save = mk("button", "btn", "Save changes");
   const msg = mk("p", "tt-ok"); msg.id = "save-msg";
   save.addEventListener("click", async () => {
-    save.disabled = true; msg.textContent = ""; msg.className = "tt-ok";
+    msg.textContent = ""; msg.className = "tt-ok";
+    let linkVal = linkIn.value.trim();
+    if (linkVal && !/^https?:\/\//i.test(linkVal)) linkVal = "https://" + linkVal;   // let people type "mysite.co.ke"
+    if (linkVal) {
+      let ok = false;
+      try { const u = new URL(linkVal); ok = u.protocol === "https:" && u.hostname.includes("."); } catch (e) {}
+      if (!ok) { msg.className = "tt-err"; msg.textContent = "That link doesn't look right. It must be a full https:// web address."; return; }
+      linkIn.value = linkVal;
+    }
+    save.disabled = true;
     const { data, error } = await sb.rpc("update_tee", {
-      p_key: key, p_display_name: name.value, p_about: about.value, p_prompt: prompt.value,
+      p_key: key, p_display_name: name.value, p_about: about.value, p_prompt: prompt.value, p_link: linkVal,
       p_chat_enabled: document.getElementById("f-chat").checked, p_paused: !document.getElementById("f-visible").checked,
     });
     save.disabled = false;

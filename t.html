@@ -45,15 +45,40 @@ async function init() {
   render();
 }
 
+// Only https links are shown, and the website name is shown next to the button.
+function safeLink(raw) {
+  try {
+    const u = new URL(String(raw || "").trim());
+    if (u.protocol !== "https:") return null;
+    return { href: u.href, host: u.hostname.replace(/^www\./, "") };
+  } catch (e) { return null; }
+}
+
 function render() {
   app.innerHTML = "";
   app.appendChild(mk("h1", "tt-slogan display", teeInfo.slogan || "Say hi."));
-  if (teeInfo.display_name) app.appendChild(mk("p", "tt-by", "- " + teeInfo.display_name));
-  if (teeInfo.about) app.appendChild(mk("p", "tt-about", teeInfo.about));
 
+  // What the wearer wants people to see (set on their edit page)
+  if (teeInfo.about || teeInfo.display_name || teeInfo.link_url) {
+    const card = mk("div", "tt-message");
+    if (teeInfo.about) card.appendChild(mk("p", "tt-about", teeInfo.about));
+    if (teeInfo.display_name) card.appendChild(mk("p", "tt-by", "- " + teeInfo.display_name));
+    const link = safeLink(teeInfo.link_url);
+    if (link) {
+      const a = mk("a", "btn small tt-link", "Visit link ↗");
+      a.href = link.href; a.target = "_blank"; a.rel = "noopener noreferrer nofollow ugc";
+      const host = mk("span", "tt-link-host", link.host);
+      const row = mk("div", "tt-link-row"); row.append(a, host);
+      card.appendChild(row);
+    }
+    app.appendChild(card);
+  }
+
+  // The icebreaker: go talk to them in person
   const nudge = mk("div", "tt-nudge");
-  nudge.appendChild(mk("p", "lbl", "Say this out loud:"));
-  nudge.appendChild(mk("p", "say", teeInfo.prompt || "Hi - I saw your shirt. What's the story?"));
+  nudge.appendChild(mk("p", "go", "Go connect with them!"));
+  nudge.appendChild(mk("p", "lbl", "Not sure what to say? Try starting with:"));
+  nudge.appendChild(mk("p", "say", "\u201C" + (teeInfo.prompt || "Hi - I saw your shirt. What's the story?") + "\u201D"));
   app.appendChild(nudge);
 
   const chat = mk("section", "tt-section");

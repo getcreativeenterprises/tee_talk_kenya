@@ -73,3 +73,17 @@
 .select-row select { flex: 1; }
 .chip { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--ink); flex-shrink: 0; }
 .cz-warn { color: var(--red); font-size: 0.72rem; margin: 8px 0 0; display: none; }
+
+/* Scan page: the wearer's message card and link */
+.tt-message { background: var(--oatmeal, #F3EFE6); border: 1px solid var(--tan, #E6E0D4); border-radius: 6px; padding: 16px 18px; margin: 18px 0; }
+.tt-message .tt-about { margin: 0 0 8px; white-space: pre-line; }
+.tt-message .tt-by { margin: 0; }
+.tt-link-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.tt-link-host { font-size: 0.78rem; color: #5a5a5a; }
+.tt-nudge .go { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.15rem; margin: 0 0 6px; }
+
+/* QR page: tee mockup under the QR code */
+.qr-mockup { margin-top: 36px; border-top: 1px solid var(--tan, #E6E0D4); padding-top: 24px; }
+.qr-mock-card { position: relative; background: var(--oatmeal, #F3EFE6); border: 1px solid var(--tan, #E6E0D4); border-radius: 6px; padding: 18px; max-width: 420px; margin: 12px 0 16px; }
+.qr-mock-card .flip-card { width: 100%; aspect-ratio: 5/6; }
+.qr-mock-card .flip-hint { position: absolute; right: 12px; bottom: 12px; background: var(--cream); border: 1px solid var(--ink); border-radius: 4px; padding: 5px 9px; font-size: 0.68rem; }
