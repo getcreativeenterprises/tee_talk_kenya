@@ -22,7 +22,7 @@ const Mockup = (() => {
   }
   function fitLines(text, maxW, fs, font, weight, maxLines) {
     let size = fs;
-    for (let tries = 0; tries < 8; tries++) {
+    for (let tries = 0; tries < 16; tries++) {
       const lines = []; let cur = ""; let tooWide = false;
       String(text).split(/\s+/).filter(Boolean).forEach((w) => {
         const test = cur ? cur + " " + w : w;
@@ -112,7 +112,7 @@ const Mockup = (() => {
     const totalW = blockW + gap + qs;
     const x0 = 200 - totalW / 2;
     const yTop = big ? 112 : 128;
-    const fit = fitLines(shown, blockW, (big ? 13 : 10.5) * (script ? 1.45 : 1), font, weight, 4);
+    const fit = fitLines(shown, blockW, (big ? 13 : 10.5) * (script ? 1.45 : 1), font, weight, 5);
     const lines = fit.lines, fs = fit.size, lh = fs * (script ? 1.05 : 1.3);
     const textH = lines.length * lh;
     const ty = yTop + Math.max(0, ((showQr ? qs : 40) - textH) / 2) + fs * 0.85;
