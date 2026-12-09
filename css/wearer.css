@@ -87,3 +87,14 @@
 .qr-mock-card { position: relative; background: var(--oatmeal, #F3EFE6); border: 1px solid var(--tan, #E6E0D4); border-radius: 6px; padding: 18px; max-width: 420px; margin: 12px 0 16px; }
 .qr-mock-card .flip-card { width: 100%; aspect-ratio: 5/6; }
 .qr-mock-card .flip-hint { position: absolute; right: 12px; bottom: 12px; background: var(--cream); border: 1px solid var(--ink); border-radius: 4px; padding: 5px 9px; font-size: 0.68rem; }
+
+/* Edit page: opening-line ideas + first-time hint */
+.tt-setup-hint { background: var(--sage, #DCE5D2); border-radius: 6px; padding: 12px 14px; margin: 0 0 18px; font-size: 0.88rem; }
+.idea-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
+.idea-group { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: #5a5a5a; width: 100%; margin-top: 4px; }
+.idea-chip {
+  font: inherit; font-size: 0.8rem; padding: 6px 11px; border-radius: 99px; cursor: pointer;
+  background: var(--cream, #FBF8F3); border: 1px solid var(--tan, #E6E0D4); color: var(--ink, #1A1A1A); text-align: left;
+}
+.idea-chip:hover { border-color: var(--ink, #1A1A1A); }
+.idea-chip.on { background: var(--ink, #1A1A1A); color: var(--cream, #FBF8F3); border-color: var(--ink, #1A1A1A); }

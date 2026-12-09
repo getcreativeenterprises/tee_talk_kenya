@@ -11,6 +11,7 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/site-config.js"></script>
 <script src="js/tee-common.js"></script>
+<script src="js/prompt-ideas.js"></script>
 </head>
 <body>
 <header class="site-header"><div class="wrap"><a href="index.html" class="logo">TEE <span>TALK</span></a></div></header>
@@ -86,10 +87,34 @@ function render() {
   linkIn.placeholder = "https://your-website.co.ke";
   const prompt = mk("input", "tt-input"); prompt.id = "f-prompt"; prompt.maxLength = 160; prompt.value = tee.prompt;
   prompt.placeholder = "Hi - I saw your shirt. What's the story?";
+  if (!tee.about && !tee.prompt) {
+    const hint = mk("p", "tt-setup-hint", "Your page is live! Add a message and an opening line, so people know what to say when they walk up to you.");
+    form.appendChild(hint);
+  }
+  const promptField = field("Your opening line: what people can say when they walk up to you", prompt);
+  promptField.appendChild(mk("p", "tt-small", "Tap an idea to use it, then change the words if you like:"));
+  if (typeof PROMPT_IDEAS !== "undefined") {
+    PROMPT_IDEAS.forEach((g) => {
+      const row = mk("div", "idea-row");
+      row.appendChild(mk("span", "idea-group", g.group));
+      g.lines.forEach((line) => {
+        const b = mk("button", "idea-chip", line);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          prompt.value = line;
+          form.querySelectorAll(".idea-chip.on").forEach((x) => x.classList.remove("on"));
+          b.classList.add("on");
+          prompt.focus();
+        });
+        row.appendChild(b);
+      });
+      promptField.appendChild(row);
+    });
+  }
   form.append(field("Name (yours, your brand's or your event's)", name),
               field("What do you want people to see when they scan?", about),
               field("A link to show off (optional): shows as a \"Visit link\" button", linkIn),
-              field("Not sure what to say? The opening line people can use with you", prompt));
+              promptField);
   form.appendChild(checkbox("f-visible", "Show my page when someone scans my shirt", !tee.paused));
   form.appendChild(checkbox("f-chat", "Let people send me messages", tee.chat_enabled));
   const save = mk("button", "btn", "Save changes");
